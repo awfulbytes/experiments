@@ -7,9 +7,9 @@
 extern volatile void* apply_modulations_callback(struct encoder enc[static 1]);
 struct nco l_osc = {.phase = {.accum = 0, .inc = 0x01000000, .pending_update_inc=0, .pending_update=true,},
                     .mode=free,
-                    .distortion.amount=64,
-                    .distortion.on=false,
-                    .distortion.distortion_value=0};
+                    .dstr.amount=64,
+                    .dstr.on=false,
+                    .dstr.value=0};
 
 struct button distortion_choice = {.state=0, .flag='D',
                                 .exti={.exti_irqn=EXTI4_15_IRQn, .exti_line=LL_EXTI_LINE_12, .exti_port_conf=LL_EXTI_CONFIG_PORTC,
@@ -43,7 +43,7 @@ void emulate_encoder_ccw(struct encoder *distortion_encoder){
 void test_cw_encoder(void){
     
     emulate_encoder_cw(&osc_0_pd_enc);
-    apply_modulations_callback(&osc_0_pd_enc);
+    encoder_selection(&osc_0_pd_enc, false);
 
     if (!(osc_0_pd_enc.direction == cw)) {
         fprintf(stderr,  "FAIL: Clockwise direction should be true!!\n");
@@ -53,7 +53,7 @@ void test_cw_encoder(void){
 
 void test_ccw_encoder(void){
     emulate_encoder_ccw(&osc_0_pd_enc);
-    apply_modulations_callback(&osc_0_pd_enc);
+    encoder_selection(&osc_0_pd_enc, false);
 }
 
 
@@ -61,7 +61,7 @@ int main(void){
     test_cw_encoder();
     assert(osc_0_pd_enc.A.flag == 'i');
     assert(osc_0_pd_enc.direction == cw);
-    assert(osc_0_pd_enc.virtual_wave_button.state == SAWU);
+    assert(osc_0_pd_enc.virtual_wave_button.state == PULSE);
 
     test_ccw_encoder();
     assert(osc_0_pd_enc.A.flag == 'i');

@@ -9,19 +9,19 @@
 struct nco l_osc = {.phase = {.accum = 0, .inc = 0x01000000, .pending_update_inc=0, .pending_update=false,},
                     .mode=tracking,
                     .curr_wave_ptr=sine_wave,
-                    .distortion.amount=64,
-                    .distortion.on=false,
-                    .distortion.distortion_value=0,
-                    .bandwidth={.free.min=100, .free.max=14000, .free.cv_raw_max=0xfff,
+                    .dstr.amount=64,
+                    .dstr.on=false,
+                    .dstr.value=0,
+                    .bw={.free.min=100, .free.max=14000, .free.cv_raw_max=0xfff,
                                 .tracking.min=220, .tracking.max=1661, .tracking.cv_raw_max=0xfff},
-                    .distortion.level_range={.min=23, .max=129, .cv_raw_max=0xfff},
+                    .dstr.level_range={.min=23, .max=129, .cv_raw_max=0xfff},
 };
 struct nco r_osc = {.phase = {.accum = 0, .inc = 0x01000000, .pending_update_inc=0, .pending_update=false,},
                     .mode=tracking,
                     .curr_wave_ptr=sine_wave,
-                    .distortion.amount=64,
-                    .distortion.on=true,
-                    .distortion.distortion_value=0,
+                    .dstr.amount=64,
+                    .dstr.on=true,
+                    .dstr.value=0,
 };
 
 uint32_t some[256];

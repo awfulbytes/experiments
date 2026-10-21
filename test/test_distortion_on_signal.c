@@ -18,7 +18,7 @@ struct display display = {0};
 uint32_t double_buffer[256] = {0};
 
 void emulate_distortion_on(struct nco *nco){
-    nco->distortion.on = true;
+    nco->dstr.on = true;
     nco->phase.pending_update = true;
 }
 
@@ -28,7 +28,7 @@ void emulate_dac_interrupt(){
     uint32_t merged_dual_buffer[128] = {0};
     for(uint8_t u=0; u < 128; ++u){
         merged_dual_buffer[u] =
-            l_osc.data_buff[u] << 16U | l_osc.data_buff[u];
+            l_osc.data_[u] << 16U | l_osc.data_[u];
     }
     update_data_buff(merged_dual_buffer, double_buffer, 128);
     update_data_buff(merged_dual_buffer, double_buffer + 128, 128);
@@ -51,7 +51,7 @@ int main(){
             break;
 
         emulate_distortion_on(&l_osc);
-        assert(l_osc.distortion.on == true);
+        assert(l_osc.dstr.on == true);
 
         data._cv_0_pitch = indexed;
 
@@ -63,7 +63,7 @@ int main(){
             accum += 1;
 #ifdef wtf
             printf("\npending and applyed increments are the same!\n\n");
-            printf("distortion:\t\t%x \naccumulator:\t%x\n\n", l_osc.distortion.distortion_value, l_osc.phase.accum);
+            printf("distortion:\t\t%x \naccumulator:\t%x\n\n", l_osc.dstr.value, l_osc.phase.accum);
 #endif
         }
         emulate_dac_interrupt();

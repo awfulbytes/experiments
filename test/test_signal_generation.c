@@ -17,7 +17,7 @@ void test_signal_generation_and_dac_buffer(){
     generate_half_signal(128, &r_osc);
     uint32_t big_data[128];
     for(int u=0; u < 128; ++u){
-        big_data[u] = (uint32_t)right->data_buff[u] << 16U | left->data_buff[u];
+        big_data[u] = (uint32_t)right->data_[u] << 16U | left->data_[u];
     }
     update_data_buff(big_data, some, 128);
     update_data_buff(big_data, some + 128, 128);
