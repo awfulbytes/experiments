@@ -86,7 +86,7 @@ bool     stage_pending_inc(volatile uint16_t note, volatile struct nco nco[stati
 
 inline static uint64_t
 compute_nco_increment(uint16_t note, const uint32_t sample_rate){
-        int32_t tmp = ((note * (1 << 16)) / sample_rate);
+        uint64_t tmp = (((uint64_t)(note * (1U << 16))) / sample_rate);
         return (tmp << 16);
 }
 
