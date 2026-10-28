@@ -141,7 +141,7 @@ diatonic_lut_search(volatile uint16_t note, volatile const uint16_t *scale_table
 
 uint16_t
 equal_tempered(volatile struct nco *o, uint16_t pitch_raw_dig){
-        register uint16_t main_pitch_cv = 0;
+        register uint16_t raw_pitch_cv = 0;
 
         /*
          * procced to tempered note calculation if nothing has changed or this is
@@ -206,8 +206,8 @@ equal_tempered(volatile struct nco *o, uint16_t pitch_raw_dig){
         o->tempered.drift_error = o->tempered.semitone << 1U;
 
 compute_eq:
-        main_pitch_cv = map_uint(pitch_raw_dig, &o->tempered.mutable_bounds);
-        uint32_t anlg_diff = main_pitch_cv - o->tempered.first_fundamental;
+        raw_pitch_cv = map_uint(pitch_raw_dig, &o->tempered.mutable_bounds);
+        uint32_t anlg_diff = raw_pitch_cv - o->tempered.first_fundamental;
         o->tempered.cv_semitones = anlg_diff / o->tempered.semitone;
 fixup:
         o->tempered.quantized_et = o->tempered.first_fundamental + (o->tempered.cv_semitones * o->tempered.semitone);
