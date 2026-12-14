@@ -40,6 +40,11 @@ tune(struct overseer *seer, uint8_t osc_idx, struct display *d){
         if(seer->selected->tempered.type_change)
                 modify_osc_tempering(seer->selected);
 
+        if (seer->selected->tempered.type == none ||
+            seer->selected->tempered.type == diatonic_major_g) {
+                start_blinker(d, false);
+        }
+
         if(seer->selected->phase.pending_update){
                 if(seer->sync && osc_idx==1)
                         seer->_data->_cv_1_pitch = seer->_data->_cv_0_pitch;

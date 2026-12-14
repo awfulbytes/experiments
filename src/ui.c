@@ -160,9 +160,6 @@ handle_display(struct display *d, uint8_t distortion_level, struct encoder *e, u
                         d->octave_shifts[osc] = d->backwards_jump[osc] = 0;
                         d->leds[5].state = true;
                         start_blinker(d, false);
-                        /* ^-- bug:: I should clean the blinker in any other case!!
-                         *           This flickers led[5] when I exit play mode.
-                         *           That means that blinker stays open when exiting from play mode! */
                 }else{
                         start_blinker(d, true);
                 }
