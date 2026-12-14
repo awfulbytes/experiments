@@ -40,6 +40,7 @@ void main(void) {
         dac_config(dacs_settings[i]);
         dac_act(dacs_settings[i]);
     }
+    display.distortion[0].twenty_percent = U8DIVBY20(l_osc.dstr.level_range.max);
 
     //
     // like this we dont erase our selfs by default... that's handy...

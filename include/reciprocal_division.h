@@ -49,3 +49,4 @@
 
 #define U8REC1(A, M, S) ((((uint16_t)(A) * (uint16_t)(M) >> 8u)) >> (S))
 #define U8DIVBY25(A)    ((uint8_t)U8REC1(A, 0xA4u, 4u))
+#define U8DIVBY20(A)    U8REC1(A, 0xCDu, 4u)
