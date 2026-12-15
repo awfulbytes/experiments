@@ -56,7 +56,6 @@ enum adc_pins_ordered { adc0, adc1, adc9, adc8, adc6, adc_cnt};
 void TIM2_IRQHandler(void) {
         memory_barier();
         if((TIM2->SR & TIM_SR_UIF)){
-                TIM2->SR &= ~(TIM_SR_UIF);
 
                 if(check_dma_flag(DMA1->ISR, DMA_ISR_TCIF4)){
                         world._cv_0_pitch = cv_raw_adc_inp[adc0];
@@ -68,6 +67,7 @@ void TIM2_IRQHandler(void) {
 
                         (DMA1->IFCR) = (DMA_IFCR_CTCIF4);
                 }
+                TIM2->SR &= ~(TIM_SR_UIF);
         }
 }
 
