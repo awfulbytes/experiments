@@ -1,8 +1,6 @@
 #include "stm32g0xx_it.h"
-#define abs(x)                 ((x<0) ? -x : x)
-#define lock_the_door(x)       __disable_irq();\
-                               x;\
-                               __enable_irq();
+
+#define check_dma_flag(x, y)              (((x & y) == y))
 
 /* hack to avoid waveform change at POR */
 enum run{dry, on};
@@ -42,12 +40,12 @@ void DMA1_Channel2_3_IRQHandler(void){
                 merge_signals_dual_dac_mode(cosmos.oscillators, merged_dual_buffer, data_size);
         }
 
-        if(((DMA1->ISR & DMA_ISR_HTIF2) == DMA_ISR_HTIF2)){
+        if(check_dma_flag(DMA1->ISR,  DMA_ISR_HTIF2)){
                 update_data_buff(merged_dual_buffer, dac_double_buff2, data_size);
                 (DMA1->IFCR) = (DMA_IFCR_CHTIF2);
         }
 
-        if(((DMA1->ISR & DMA_ISR_TCIF2) == DMA_ISR_TCIF2)){
+        if(check_dma_flag(DMA1->ISR, DMA_ISR_TCIF2)){
                 update_data_buff(merged_dual_buffer, dac_double_buff2 + data_size, data_size);
                 (DMA1->IFCR) = (DMA_IFCR_CTCIF2);
         }
@@ -60,7 +58,7 @@ void TIM2_IRQHandler(void) {
         if((TIM2->SR & TIM_SR_UIF)){
                 TIM2->SR &= ~(TIM_SR_UIF);
 
-                if((DMA1->ISR & DMA_ISR_TCIF4) == DMA_ISR_TCIF4){
+                if(check_dma_flag(DMA1->ISR, DMA_ISR_TCIF4)){
                         world._cv_0_pitch = cv_raw_adc_inp[adc0];
                         world.osc_0_cv_distortion_amount = cv_raw_adc_inp[adc1];
                         world.osc_1_cv_distortion_ammount = cv_raw_adc_inp[adc9];
