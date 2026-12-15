@@ -3,6 +3,7 @@
 
 void main(void) {
         struct timer *timers[3] = {&tim6_settings, &tim7_settings, &tim3_settings};
+        enum timer_ids {tim6, tim7, tim3};
         volatile struct button *nco_buttons[3] = {&freq_mode_but_dac1,
                                                   &osc_0_mode_choice,
                                                   &distortion_choice};
@@ -31,9 +32,9 @@ void main(void) {
 
         dma_config(&dac_dma);
 
-        tim_init(cosmos._data->dac1_clock, timers[0]);
-        tim_init(1, timers[1]);                      /* 1.5 Hz*/
-        tim_init(20, timers[2]);/* todo find the best time to refreash...?? */
+        tim_init(cosmos._data->dac1_clock, timers[tim6]);
+        tim_init(1, timers[tim7]);                      /* 1.5 Hz*/
+        tim_init(20, timers[tim3]);
 
         tim_init(cosmos._data->adc1_clock, &tim2_settings);
         adc_init_settings(&adc_settings);
