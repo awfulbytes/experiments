@@ -47,6 +47,9 @@ void main(void) {
     // if(read_gpio(&distortion_choice.pin))
     //     perform_erase(&flash_settings);
 
+    if(read_gpio(&octave_switch.pins[1]))
+            l_osc.tempered.rec = true, l_osc.tempered.rec_history = true;
+
     while (1) {
         if(l_osc.tempered.flag)
             l_osc.tempered.first_fundamental = map_uint(cosmos._data->tunner_pitch_raw_d, &cosmos.oscillators[0]->tempered.tuner_bounds);

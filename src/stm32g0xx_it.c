@@ -74,7 +74,6 @@ void TIM2_IRQHandler(void) {
 void TIM7_LPTIM2_IRQHandler(void){
     if((TIM7->SR & TIM_SR_UIF)){
         display.leds[5].state = toggle_state(&display.leds[5]);
-        write_gpio(&display.leds[5].pin, display.leds[5].state);
         TIM7->SR &= ~(TIM_SR_UIF);
     }
 }
