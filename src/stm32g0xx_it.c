@@ -14,109 +14,111 @@ void SVC_Handler(void);
 void PendSV_Handler(void);
 void SysTick_Handler(void);
 
-static inline void memory_barier(void){
-    __asm("dmb sy");
+static inline void
+memory_barier(void){
+        __asm("dmb sy");
 }
 
-static inline void sync_barier(void){
-    __asm("dsb sy");
+static inline void
+sync_barier(void){
+        __asm("dsb sy");
 }
 
 void DMA1_Channel2_3_IRQHandler(void){
-    /* optimized access for compiler massage */
-    if(l_osc.phase.done_update && r_osc.phase.done_update){
-        l_osc.phase.inc = l_osc.phase.pending_update_inc;
-        r_osc.phase.inc = r_osc.phase.pending_update_inc;
+        /* optimized access for compiler massage */
+        if(l_osc.phase.done_update && r_osc.phase.done_update){
+                l_osc.phase.inc = l_osc.phase.pending_update_inc;
+                r_osc.phase.inc = r_osc.phase.pending_update_inc;
 
-        if(cosmos.sync){
-            /* sync_fcw(cosmos.oscillators); */
-            align_phase(cosmos.oscillators);
+                if(cosmos.sync){
+                        /* sync_fcw(cosmos.oscillators); */
+                        align_phase(cosmos.oscillators);
+                }
+
+                sync_barier();
+                for(uint8_t o=0; o < 2; ++o){
+                        generate_half_signal(data_size, cosmos.oscillators[o]);
+                }
+                merge_signals_dual_dac_mode(cosmos.oscillators, merged_dual_buffer, data_size);
         }
 
-        sync_barier();
-        for(uint8_t o=0; o < 2; ++o){
-            generate_half_signal(data_size, cosmos.oscillators[o]);
+        if(((DMA1->ISR & DMA_ISR_HTIF2) == DMA_ISR_HTIF2)){
+                update_data_buff(merged_dual_buffer, dac_double_buff2, data_size);
+                (DMA1->IFCR) = (DMA_IFCR_CHTIF2);
         }
-        merge_signals_dual_dac_mode(cosmos.oscillators, merged_dual_buffer, data_size);
-    }
 
-    if(((DMA1->ISR & DMA_ISR_HTIF2) == DMA_ISR_HTIF2)){
-        update_data_buff(merged_dual_buffer, dac_double_buff2, data_size);
-        (DMA1->IFCR) = (DMA_IFCR_CHTIF2);
-    }
-
-    if(((DMA1->ISR & DMA_ISR_TCIF2) == DMA_ISR_TCIF2)){
-        update_data_buff(merged_dual_buffer, dac_double_buff2 + data_size, data_size);
-        (DMA1->IFCR) = (DMA_IFCR_CTCIF2);
-    }
+        if(((DMA1->ISR & DMA_ISR_TCIF2) == DMA_ISR_TCIF2)){
+                update_data_buff(merged_dual_buffer, dac_double_buff2 + data_size, data_size);
+                (DMA1->IFCR) = (DMA_IFCR_CTCIF2);
+        }
 }
 
 /* optimized for asembler */
 enum adc_pins_ordered { adc0, adc1, adc9, adc8, adc6, adc_cnt};
 void TIM2_IRQHandler(void) {
-    memory_barier();
-    if((TIM2->SR & TIM_SR_UIF)){
-        TIM2->SR &= ~(TIM_SR_UIF);
+        memory_barier();
+        if((TIM2->SR & TIM_SR_UIF)){
+                TIM2->SR &= ~(TIM_SR_UIF);
 
-        if((DMA1->ISR & DMA_ISR_TCIF4) == DMA_ISR_TCIF4){
-            world._cv_0_pitch = cv_raw_adc_inp[adc0];
-            world.osc_0_cv_distortion_amount = cv_raw_adc_inp[adc1];
-            world.osc_1_cv_distortion_ammount = cv_raw_adc_inp[adc9];
-            world._cv_1_pitch = cv_raw_adc_inp[adc8];
-            world.tunner_pitch_raw_d = cv_raw_adc_inp[adc6];
-            l_osc.phase.pending_update = r_osc.phase.pending_update = true;
+                if((DMA1->ISR & DMA_ISR_TCIF4) == DMA_ISR_TCIF4){
+                        world._cv_0_pitch = cv_raw_adc_inp[adc0];
+                        world.osc_0_cv_distortion_amount = cv_raw_adc_inp[adc1];
+                        world.osc_1_cv_distortion_ammount = cv_raw_adc_inp[adc9];
+                        world._cv_1_pitch = cv_raw_adc_inp[adc8];
+                        world.tunner_pitch_raw_d = cv_raw_adc_inp[adc6];
+                        l_osc.phase.pending_update = r_osc.phase.pending_update = true;
 
-            (DMA1->IFCR) = (DMA_IFCR_CTCIF4);
+                        (DMA1->IFCR) = (DMA_IFCR_CTCIF4);
+                }
         }
-    }
 }
 
 void TIM7_LPTIM2_IRQHandler(void){
-    if((TIM7->SR & TIM_SR_UIF)){
-        display.leds[5].state = toggle_state(&display.leds[5]);
-        TIM7->SR &= ~(TIM_SR_UIF);
-    }
+        if((TIM7->SR & TIM_SR_UIF)){
+                display.leds[5].state = toggle_state(&display.leds[5]);
+                TIM7->SR &= ~(TIM_SR_UIF);
+        }
 }
 
 void TIM3_IRQHandler(void){
-    if((TIM3->SR & TIM_SR_UIF)){
+        if((TIM3->SR & TIM_SR_UIF)){
 
-        if(osc_0_pd_enc.virtual_wave_button.flag == 0x69){
-            l_osc.curr_wave_ptr = waves_bank[osc_0_pd_enc.virtual_wave_button.state];
-            osc_0_pd_enc.virtual_wave_button.flag = 'D';
-        } else {
-            l_osc.dstr.modifier = osc_0_pd_enc.distortion_modifier;
+                if(osc_0_pd_enc.virtual_wave_button.flag == 0x69){
+                        l_osc.curr_wave_ptr = waves_bank[osc_0_pd_enc.virtual_wave_button.state];
+                        osc_0_pd_enc.virtual_wave_button.flag = 'D';
+                } else {
+                        l_osc.dstr.modifier = osc_0_pd_enc.distortion_modifier;
+                }
+                if(osc_1_pd_enc.virtual_wave_button.flag == 0x69){
+                        r_osc.curr_wave_ptr = waves_bank[osc_1_pd_enc.virtual_wave_button.state];
+                        osc_1_pd_enc.virtual_wave_button.flag = 'D';
+                } else {
+                        r_osc.dstr.modifier = osc_1_pd_enc.distortion_modifier;
+                }
+
+                if(l_osc.tempered.rec & read_gpio(&octave_switch.pins[1])){
+                        l_osc.tempered.flag = 0x1;
+
+                }else if(l_osc.tempered.rec && !read_gpio(&octave_switch.pins[1])){
+                        l_osc.tempered.flag = 0x0;
+                        l_osc.tempered.rec = false;
+                        l_osc.tempered.just_reced = true;
+                }
+
+                if(button_press(&osc_0_mode_choice) && osc_0_mode_choice.flag == 0x69){
+                        l_osc.tempered.type_change = true;
+                        osc_0_mode_choice.flag = 'D';
+                }
+
+                if(debounce(&switch2_dev_rev0.pins[0], switch2_dev_rev0._state[0])){
+                        display.locks[0] = mode_lock;
+                }else if(debounce(&switch2_dev_rev0.pins[1], switch2_dev_rev0._state[1])){
+                        display.locks[0] = tuner_lock;
+                }else
+                        display.locks[0] = unlocked_view;
+
+                TIM3->SR &= ~(TIM_SR_UIF);
         }
-        if(osc_1_pd_enc.virtual_wave_button.flag == 0x69){
-            r_osc.curr_wave_ptr = waves_bank[osc_1_pd_enc.virtual_wave_button.state];
-            osc_1_pd_enc.virtual_wave_button.flag = 'D';
-        } else {
-            r_osc.dstr.modifier = osc_1_pd_enc.distortion_modifier;
-        }
-
-        if(l_osc.tempered.rec & read_gpio(&octave_switch.pins[1])){
-            l_osc.tempered.flag = 0x1;
-
-        }else if(l_osc.tempered.rec && !read_gpio(&octave_switch.pins[1])){
-            l_osc.tempered.flag = 0x0;
-            l_osc.tempered.rec = false;
-            l_osc.tempered.just_reced = true;
-        }
-
-        if(button_press(&osc_0_mode_choice) && osc_0_mode_choice.flag == 0x69){
-            l_osc.tempered.type_change = true;
-            osc_0_mode_choice.flag = 'D';
-        }
-
-        if(debounce(&switch2_dev_rev0.pins[0], switch2_dev_rev0._state[0])){
-            display.locks[0] = mode_lock;
-        }else if(debounce(&switch2_dev_rev0.pins[1], switch2_dev_rev0._state[1])){
-            display.locks[0] = tuner_lock;
-        }else
-            display.locks[0] = unlocked_view;
-
-        TIM3->SR &= ~(TIM_SR_UIF);
-    }
 }
 
 static inline void handle_osc_distortion(struct nco nco[static 1]){
