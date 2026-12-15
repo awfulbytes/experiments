@@ -73,7 +73,7 @@ void main(void) {
                 tune(&cosmos, 1, &display);
 
 
-                uint8_t rendered = 0;
+                uint8_t rendered = 0;    /* todo make `rendered' user controlled */
                 handle_display(&display,
                                cosmos.oscillators[rendered]->dstr.amount,
                                (rendered == 0) ? &osc_0_pd_enc : &osc_1_pd_enc,

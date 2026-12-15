@@ -28,6 +28,9 @@ void DMA1_Channel2_3_IRQHandler(void){
                 l_osc.phase.inc = l_osc.phase.pending_update_inc;
                 r_osc.phase.inc = r_osc.phase.pending_update_inc;
 
+                /* todo add sync functionallity to a switch and give the keys to
+                 *      the user.
+                 */
                 if(cosmos.sync){
                         /* sync_fcw(cosmos.oscillators); */
                         align_phase(cosmos.oscillators);
